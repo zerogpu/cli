@@ -1,10 +1,17 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme-banner-night.png" />
+    <img src="./assets/readme-banner-day.png" alt="herogpu CLI (formerly ZeroGPU)" width="100%" />
+  </picture>
+</p>
+
 # zerogpu-cli
 
 [![npm version](https://img.shields.io/npm/v/zerogpu-cli.svg)](https://www.npmjs.com/package/zerogpu-cli)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-The official command-line interface for [ZeroGPU](https://zerogpu.ai) — run fast, edge-optimized inference models (classification, extraction, redaction, chat, summarization) right from your terminal.
+The official command-line interface for [herogpu](https://herogpu.com/) (formerly ZeroGPU) — run fast, edge-optimized inference models (classification, extraction, redaction, chat, summarization) right from your terminal.
 
 ---
 
@@ -66,7 +73,7 @@ zerogpu login
 zerogpu status
 
 # 3. Run your first command
-zerogpu summarize "ZeroGPU runs small, fast models at the edge so you can ship AI features without managing GPUs."
+zerogpu summarize "Herogpu runs small, fast models at the edge so you can ship AI features without managing GPUs."
 ```
 
 ---
@@ -78,7 +85,7 @@ Every inference command requires a valid API key. You can provide it in two ways
 1. **`zerogpu login`** — stores the credential in a local config file and exports `ZEROGPU_API_KEY` to your shell profile.
 2. **Environment variable** — set `ZEROGPU_API_KEY` directly (useful for CI).
 
-Get your API key (`zgpu-api-…`) from the [ZeroGPU dashboard](https://zerogpu.ai).
+Get your API key (`zgpu-api-…`) from the [herogpu dashboard](https://herogpu.com/).
 
 ---
 
@@ -96,7 +103,7 @@ Run `zerogpu <command> --help` for command-level help.
 
 #### `login`
 
-Sign in to ZeroGPU. Prompts for your API key (masked input), validates it, and persists the credential.
+Sign in to herogpu. Prompts for your API key (masked input), validates it, and persists the credential.
 
 ```bash
 zerogpu login
@@ -121,7 +128,7 @@ zerogpu status
 
 #### `chat`
 
-Chat with a ZeroGPU text-generation model. Defaults to **LFM2.5-1.2B-Instruct**; use `--model` to reach for a larger reasoning model.
+Chat with a herogpu text-generation model. Defaults to **LFM2.5-1.2B-Instruct**; use `--model` to reach for a larger reasoning model.
 
 ```bash
 zerogpu chat "Explain edge inference in one sentence."
@@ -180,7 +187,7 @@ zerogpu summarize "Long article text goes here..."
 
 #### `classify_iab`
 
-Classify text against the **IAB** audience and content taxonomy using the ZeroGPU IAB edge model.
+Classify text against the **IAB** audience and content taxonomy using the herogpu IAB edge model.
 
 ```bash
 zerogpu classify_iab "Tips for first-time homebuyers in 2026."
@@ -196,7 +203,7 @@ zerogpu classify_iab_enriched "Best running shoes for marathon training."
 
 #### `classify_domain`
 
-Classify a **domain name** against the IAB taxonomy using the ZeroGPU domain edge model. Takes only the hostname — no page fetch or body text — so it suits bidstream enrichment and inventory-level targeting.
+Classify a **domain name** against the IAB taxonomy using the herogpu domain edge model. Takes only the hostname — no page fetch or body text — so it suits bidstream enrichment and inventory-level targeting.
 
 ```bash
 zerogpu classify_domain nytimes.com
@@ -227,7 +234,7 @@ zerogpu classify_zero_shot "The stock market dropped 3% today." \
 
 ### Endpoints
 
-Call a ZeroGPU API endpoint directly, with any model. These commands keep no model list: the model you pass is sent as-is, so a model the platform adds or renames works without a CLI update. They are the stable surface the ZeroGPU agent plugins build on.
+Call a herogpu API endpoint directly, with any model. These commands keep no model list: the model you pass is sent as-is, so a model the platform adds or renames works without a CLI update. They are the stable surface the herogpu agent plugins build on.
 
 Text comes from the positional argument, or from stdin when there isn't one, which keeps very large prompts off the command line.
 
@@ -277,7 +284,7 @@ zerogpu moderations "Screen this comment before we publish it." -m zlm-v1-modera
 POST to `/v1/embeddings`.
 
 ```bash
-zerogpu embeddings "ZeroGPU runs small models at the edge." -m all-minilm-l6-v2
+zerogpu embeddings "Herogpu runs small models at the edge." -m all-minilm-l6-v2
 ```
 
 ---
