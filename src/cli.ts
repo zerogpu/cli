@@ -5,7 +5,6 @@ import { Command } from "commander";
 import updateNotifier from "update-notifier";
 import { registerChatCommand } from "./commands/chat.js";
 import { registerChatCompletionsCommand } from "./commands/chatCompletions.js";
-import { registerChatThinkingCommand } from "./commands/chatThinking.js";
 import { registerClassifyDomainCommand } from "./commands/classifyDomain.js";
 import { registerClassifyIabCommand } from "./commands/classifyIab.js";
 import { registerClassifyIabEnrichedCommand } from "./commands/classifyIabEnriched.js";
@@ -98,7 +97,6 @@ export function buildProgram(): Command {
   registerClassifyZeroShotCommand(program);
   registerSummarizeCommand(program);
   registerChatCommand(program);
-  registerChatThinkingCommand(program);
   registerResponsesCommand(program);
   registerChatCompletionsCommand(program);
   registerModerationsCommand(program);

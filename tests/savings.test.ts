@@ -67,7 +67,7 @@ describe("computeCallSavings", () => {
 
   it("uses the per-model ZeroGPU rate (different models, different cost)", () => {
     // Same Claude baseline + same tokens, but a pricier ZeroGPU model → smaller savings.
-    const cheap = computeCallSavings(740, 280, "claude-opus-4-8", "LFM2.5-1.2B-Instruct").savingsUsd;
+    const cheap = computeCallSavings(740, 280, "claude-opus-4-8", "deberta-v3-small").savingsUsd;
     const pricier = computeCallSavings(740, 280, "claude-opus-4-8", "qwen3-30b-a3b-fp8").savingsUsd;
     expect(cheap).toBeGreaterThan(pricier);
   });
@@ -94,7 +94,6 @@ describe("computeCallSavings", () => {
       "qwen3-30b-a3b-fp8",
       "gpt-4.1-mini",
       "deepseek-v4.1-flash",
-      "LFM2.5-1.2B-Instruct",
     ]) {
       expect(unknown).toBeLessThanOrEqual(
         computeCallSavings(740, 280, "claude-opus-4-8", model).savingsUsd,
@@ -118,25 +117,33 @@ describe("ZGPU_PRICING tracks the published model catalog", () => {
     "gpt-oss-120b": { in: 0.15, out: 0.6 },
     "qwen3-30b-a3b-fp8": { in: 0.1, out: 0.45 },
     "qwen3.6-35b-a3b": { in: 0.2, out: 1.5 },
-    "glm-5.3-flash": { in: 0.1, out: 0.35 },
-    "deepseek-v4.1-flash": { in: 0.3, out: 1.2 },
+    "glm-5.3-flash": { in: 0.1, out: 0.3 },
+    "deepseek-v4.1-flash": { in: 0.1, out: 0.5 },
+    "deepseek-v4.1-flash-1017": { in: 0.1, out: 0.5 },
+    "mimo-v2.6-flash": { in: 0.1, out: 0.28 },
+    "inkling-2-mini": { in: 0.05, out: 0.25 },
+    "ternary-bonsai-2-27b": { in: 0.1, out: 0.6 },
+    "gemma-4-31b-it": { in: 0.2, out: 0.4 },
+    "gemma-4-26b-a4b-it": { in: 0.1, out: 0.4 },
+    "unlimited-ocr": { in: 0, out: 0 },
     "llama-guard-4-12b": { in: 0.18, out: 0.18 },
     "llama-3.1-8b-instruct-fast": { in: 0.15, out: 0.28 },
     "llama-3.2-3b-instruct-fast": { in: 0.05, out: 0.3 },
-    "zlm-v1-tool-decisions": { in: 0.05, out: 0.15 },
-    "zlm-v2-iab-classify-edge-enriched": { in: 0.05, out: 0.15 },
-    "zlm-v1-iab-classify-edge": { in: 0.02, out: 0.05 },
-    "zlm-v1-iab-domain-classifier": { in: 0.02, out: 0.05 },
-    "zlm-v1-signal-extract": { in: 0.04, out: 0.1 },
+    "gpt-oss-20b": { in: 0.02, out: 0.1 },
+    "zlm-v1-tool-decisions": { in: 0.04, out: 0 },
+    "zlm-v2-iab-classify-edge-enriched": { in: 0.04, out: 0 },
+    "zlm-v1-iab-classify-edge": { in: 0.04, out: 0 },
+    "zlm-v1-iab-domain-classifier": { in: 0.02, out: 0 },
+    "zlm-v1-signal-extract": { in: 0.02, out: 0 },
     "gliner2.5-base-v1": { in: 0.02, out: 0.05 },
     "gliner2.5-multi-v1": { in: 0.02, out: 0.05 },
-    "gliner2.5-decide-v1": { in: 0.004, out: 0 },
+    "gliner2.5-decide-v1": { in: 0.01, out: 0 },
+    "d1.2": { in: 0.04, out: 0 },
     "deberta-v3-small": { in: 0.02, out: 0.05 },
-    "LFM2.5-1.2B-Thinking": { in: 0.02, out: 0.05 },
-    "LFM2.5-1.2B-Instruct": { in: 0.02, out: 0.05 },
-    "zlm-v1-moderation-edge": { in: 0.1, out: 0.15 },
+    "zlm-v1-moderation-edge": { in: 0.04, out: 0 },
     "whisper-tiny": { in: 0, out: 0 },
     "chatterbox-nano": { in: 0, out: 0 },
+    "chatterbox": { in: 0, out: 0 },
     "all-minilm-l6-v2": { in: 0.004, out: 0 },
     "bge-small-en-v1.5": { in: 0.004, out: 0 },
   };
@@ -312,7 +319,7 @@ describe("recordAndMaybeNotify persistence", () => {
 
   it("falls back to estimated tokens when usage is absent", () => {
     recordAndMaybeNotify({
-      model: "LFM2.5-1.2B-Instruct",
+      model: "deberta-v3-small",
       inputText: "12345678", // ~2 tokens
       outputText: "1234", // ~1 token
     });

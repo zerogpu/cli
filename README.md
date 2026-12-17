@@ -26,7 +26,6 @@ The official command-line interface for [herogpu](https://herogpu.com/) (formerl
     - [`status`](#status)
   - [Chat & Generation](#chat--generation)
     - [`chat`](#chat)
-    - [`chat_thinking`](#chat_thinking)
     - [`summarize`](#summarize)
   - [Classification](#classification)
     - [`classify_iab`](#classify_iab)
@@ -128,7 +127,7 @@ zerogpu status
 
 #### `chat`
 
-Chat with a herogpu text-generation model. Defaults to **LFM2.5-1.2B-Instruct**; use `--model` to reach for a larger reasoning model.
+Chat with a herogpu text-generation model. Defaults to **unlimited-ocr**; use `--model` to reach for a larger reasoning model.
 
 ```bash
 zerogpu chat "Explain edge inference in one sentence."
@@ -144,13 +143,12 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | Option | Description |
 |---|---|
 | `-i, --instructions <text>` | System instructions that steer the assistant's behavior. |
-| `-m, --model <model>` | Model to use (default `LFM2.5-1.2B-Instruct`). |
+| `-m, --model <model>` | Model to use (default `unlimited-ocr`). |
 | `-r, --reasoning` | Also print the reasoning trace, for models that return one. |
 
 | Model | Notes |
 |---|---|
-| `LFM2.5-1.2B-Instruct` | Default. Fast edge chat. |
-| `LFM2.5-1.2B-Thinking` | Compact reasoning model. |
+| `unlimited-ocr` | Default. 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
 | `gpt-oss-120b` | 120B MoE, 131K context, reasoning + function calling. |
 | `llama-guard-4-12b` | 12B dense, 164K context, brand safety + text moderation. |
 | `deepseek-v4.1-flash` | Sparse MoE (8B active on input, 16B on output), 1M context, long-context agentic work + function calling. |
@@ -161,17 +159,15 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | `gpt-5.4-nano` | 400K context, classification, extraction, and routing + function calling. |
 | `qwen3.6-35b-a3b` | 35B MoE, 16K context, multimodal chat — document, image, and video analysis + data extraction. |
 | `zlm-v1-tool-decisions` | 0.6B, 24K context, MCP tool selection and argument generation for agents. |
+| `deepseek-v4.1-flash-1017` | Pinned 1017 snapshot of `deepseek-v4.1-flash`, 1M context, chat. |
+| `mimo-v2.6-flash` | 309B, 1M context, everyday chat and Q&A, long-document analysis, agentic tool use + fast high-volume inference. |
+| `inkling-2-mini` | MoE (3.4B active of 26.4B), 1M context, agentic tool use, long-document analysis + image understanding. |
+| `ternary-bonsai-2-27b` | 27B, 262K context, long-document reasoning, vision and document understanding + agentic tool use. |
+| `gemma-4-31b-it` | 31B dense, 262K context, multimodal chat over text and images + long-document and video understanding. |
+| `gemma-4-26b-a4b-it` | 25.2B MoE, 262K context, instruction-tuned chat. |
 | `qwen3-30b-a3b-fp8` | 30B MoE, 100+ languages, reasoning + function calling. |
 
 `qwen3-30b-a3b-fp8` is served by the Chat Completions API rather than the Responses API; the CLI routes it automatically.
-
-#### `chat_thinking`
-
-Chat with the **LFM2.5-1.2B-Thinking** model, which returns reasoning alongside its answer.
-
-```bash
-zerogpu chat_thinking "If a train leaves at 3pm at 60mph, when does it arrive 180 miles later?"
-```
 
 #### `summarize`
 

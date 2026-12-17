@@ -4,8 +4,7 @@
 
 `zerogpu-cli` is the official command-line interface for [ZeroGPU](https://zerogpu.ai), a distributed / edge inference platform for small language models (SLMs) and nano language models. The CLI is a thin, OpenAI-compatible client around the ZeroGPU **Responses API** (`https://api.zerogpu.ai/v1/responses`) — and, for models served only there, the **Chat Completions API** (`https://api.zerogpu.ai/v1/chat/completions`) — that lets you call a curated set of edge-optimized models directly from your terminal for common NLP workloads:
 
-- Conversational chat (`LFM2.5-1.2B-Instruct`, `LFM2.5-1.2B-Thinking`)
-- Reasoning and tool-use chat (`gpt-oss-120b`, `llama-guard-4-12b`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-4.1-mini`, `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`, `qwen3.6-35b-a3b`, `zlm-v1-tool-decisions`, `qwen3-30b-a3b-fp8`)
+- Reasoning and tool-use chat (`gpt-oss-120b`, `llama-guard-4-12b`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-4.1-mini`, `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`, `qwen3.6-35b-a3b`, `zlm-v1-tool-decisions`, `deepseek-v4.1-flash-1017`, `mimo-v2.6-flash`, `inkling-2-mini`, `unlimited-ocr`, `ternary-bonsai-2-27b`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`, `qwen3-30b-a3b-fp8`)
 - IAB content/audience classification (`zlm-v1-iab-classify-edge`, `zlm-v2-iab-classify-edge-enriched`)
 - Domain-level IAB classification (`zlm-v1-iab-domain-classifier`)
 - Zero-shot classification (`deberta-v3-small`)
@@ -87,19 +86,18 @@ The CLI exposes the following commands:
 |---|---|
 | [`login`](#41-login) | Sign in and persist API key |
 | [`status`](#42-status) | Show current sign-in status |
-| [`chat`](#43-chat) | Chat with a text-generation model (default `LFM2.5-1.2B-Instruct`) |
-| [`chat_thinking`](#44-chat_thinking) | Chat with the Thinking variant (returns reasoning) |
-| [`classify_iab`](#45-classify_iab) | IAB taxonomy classification |
-| [`classify_iab_enriched`](#46-classify_iab_enriched) | IAB enriched (topics / keywords / intent) |
-| [`classify_zero_shot`](#47-classify_zero_shot) | Zero-shot classification against candidate labels |
-| [`summarize`](#48-summarize) | Summarize text with `llama-3.1-8b-instruct-fast` |
-| [`classify_domain`](#49-classify_domain) | Domain-level IAB classification |
-| [`responses`](#410-responses) | Call `/v1/responses` with any model |
-| [`chat_completions`](#411-chat_completions) | Call `/v1/chat/completions` with any model |
-| [`moderations`](#412-moderations) | Call `/v1/moderations` with any model |
-| [`embeddings`](#413-embeddings) | Call `/v1/embeddings` with any model |
+| [`chat`](#43-chat) | Chat with a text-generation model (default `unlimited-ocr`) |
+| [`classify_iab`](#44-classify_iab) | IAB taxonomy classification |
+| [`classify_iab_enriched`](#45-classify_iab_enriched) | IAB enriched (topics / keywords / intent) |
+| [`classify_zero_shot`](#46-classify_zero_shot) | Zero-shot classification against candidate labels |
+| [`summarize`](#47-summarize) | Summarize text with `llama-3.1-8b-instruct-fast` |
+| [`classify_domain`](#48-classify_domain) | Domain-level IAB classification |
+| [`responses`](#49-responses) | Call `/v1/responses` with any model |
+| [`chat_completions`](#410-chat_completions) | Call `/v1/chat/completions` with any model |
+| [`moderations`](#411-moderations) | Call `/v1/moderations` with any model |
+| [`embeddings`](#412-embeddings) | Call `/v1/embeddings` with any model |
 
-Commands 4.1–4.9 each wrap one task and pin its model. The endpoint commands, 4.10–4.13, take the model from `--model` and keep no model list, so a model the platform adds or renames works with them without a CLI release.
+Commands 4.1–4.8 each wrap one task and pin its model. The endpoint commands, 4.9–4.12, take the model from `--model` and keep no model list, so a model the platform adds or renames works with them without a CLI release.
 
 ### Common exit codes
 | Code | Meaning |
@@ -181,7 +179,7 @@ zerogpu status
 
 ### 4.3 `chat`
 
-Chat with a ZeroGPU text-generation model. Defaults to `LFM2.5-1.2B-Instruct`.
+Chat with a ZeroGPU text-generation model. Defaults to `unlimited-ocr`.
 
 **Synopsis**
 ```
@@ -194,15 +192,14 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 |---|---|---|---|
 | `text` (positional) | string | yes | The user message / prompt to send. |
 | `-i`, `--instructions <instructions>` | string | optional | System instructions that steer the assistant's behavior. |
-| `-m`, `--model <model>` | string | optional | Model to use. Default `LFM2.5-1.2B-Instruct`. Matched case-insensitively; an unknown id exits `1` and lists the valid ones. |
+| `-m`, `--model <model>` | string | optional | Model to use. Default `unlimited-ocr`. Matched case-insensitively; an unknown id exits `1` and lists the valid ones. |
 | `-r`, `--reasoning` | boolean | optional | Also print the reasoning trace, for models that return one. Ignored when the model returns none. |
 
 **Models**
 
 | Model | API | Notes |
 |---|---|---|
-| `LFM2.5-1.2B-Instruct` | Responses | Default. Fast edge chat. |
-| `LFM2.5-1.2B-Thinking` | Responses | Compact reasoning model. |
+| `unlimited-ocr` | Responses | Default. 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
 | `gpt-oss-120b` | Responses | 120B MoE, 131K context, reasoning + function calling. |
 | `llama-guard-4-12b` | Responses | 12B dense, 163,840-token context, brand safety + text moderation. |
 | `deepseek-v4.1-flash` | Responses | Sparse MoE (8B active on input, 16B on output), 1,048,576-token context, long-context agentic work + function calling. |
@@ -213,6 +210,12 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 | `gpt-5.4-nano` | Responses | 400,000-token context, classification, extraction, and routing + function calling. |
 | `qwen3.6-35b-a3b` | Responses | 35B MoE, 16,384-token context, multimodal chat — document, image, and video analysis + data extraction. |
 | `zlm-v1-tool-decisions` | Responses | 0.6B, 24,576-token context, MCP tool selection and argument generation for agents. |
+| `deepseek-v4.1-flash-1017` | Responses | Pinned 1017 snapshot of `deepseek-v4.1-flash`, 1,048,576-token context, chat. |
+| `mimo-v2.6-flash` | Responses | 309B, 1,048,576-token context, everyday chat and Q&A, long-document analysis, agentic tool use + fast high-volume inference. |
+| `inkling-2-mini` | Responses | MoE (3.4B active of 26.4B), 1,048,576-token context, agentic tool use, long-document analysis + image understanding. |
+| `ternary-bonsai-2-27b` | Responses | 27B, 262,144-token context, long-document reasoning, vision and document understanding + agentic tool use. |
+| `gemma-4-31b-it` | Responses | 31B dense, 262,144-token context, multimodal chat over text and images + long-document and video understanding. |
+| `gemma-4-26b-a4b-it` | Responses | 25.2B MoE, 262,144-token context, instruction-tuned chat. |
 | `qwen3-30b-a3b-fp8` | Chat Completions | 30B MoE, 100+ languages, reasoning + function calling. |
 
 `qwen3-30b-a3b-fp8` has no Responses endpoint, so the CLI posts it to `/v1/chat/completions` instead, mapping `--instructions` to a `system` message and normalizing `prompt_tokens` / `completion_tokens` back to Responses token names for savings tracking. This routing is transparent — the command and its output are identical either way.
@@ -245,31 +248,7 @@ time without polling.
 
 ---
 
-### 4.4 `chat_thinking`
-
-Chat with `LFM2.5-1.2B-Thinking`, which returns its reasoning alongside its answer.
-
-**Synopsis**
-```
-zerogpu chat_thinking <text>
-```
-
-**Parameters**
-
-| Name | Type | Required | Description |
-|---|---|---|---|
-| `text` (positional) | string | yes | The user message / prompt. |
-
-**Example**
-```bash
-zerogpu chat_thinking "If a train leaves at 3 PM going 60 mph, when does it cover 150 miles?"
-```
-
-**Outcomes** — identical to [`chat`](#43-chat), with the model's reasoning included in the printed output.
-
----
-
-### 4.5 `classify_iab`
+### 4.4 `classify_iab`
 
 Classify text against the IAB content/audience taxonomy using `zlm-v1-iab-classify-edge`.
 
@@ -302,7 +281,7 @@ zerogpu classify_iab "The Lakers signed a new point guard ahead of the playoffs.
 
 ---
 
-### 4.6 `classify_iab_enriched`
+### 4.5 `classify_iab_enriched`
 
 Classify text with the **enriched** IAB edge model (`zlm-v2-iab-classify-edge-enriched`) — returns audience categories plus topics, keywords, and inferred intent.
 
@@ -336,7 +315,7 @@ zerogpu classify_iab_enriched "Compare the Tesla Model Y and the Hyundai Ioniq 5
 
 ---
 
-### 4.7 `classify_zero_shot`
+### 4.6 `classify_zero_shot`
 
 Zero-shot text classification with `deberta-v3-small` against an arbitrary set of candidate labels.
 
@@ -374,7 +353,7 @@ zerogpu classify_zero_shot "I love how fast this laptop boots up." \
 
 ---
 
-### 4.8 `summarize`
+### 4.7 `summarize`
 
 Summarize text with `llama-3.1-8b-instruct-fast`.
 
@@ -403,9 +382,9 @@ A single condensed summary string.
 
 ---
 
-### 4.9 `classify_domain`
+### 4.8 `classify_domain`
 
-Classify a domain name against the IAB taxonomy using `zlm-v1-iab-domain-classifier`. It infers the categories that characterize a site as a whole from the hostname alone — no crawl, no page text — which keeps payloads roughly 10x smaller than page-level classification. Use it for bidstream enrichment, allow/deny-list scoring, and inventory-level targeting; when you have the page text and need per-URL precision, use [`classify_iab`](#45-classify_iab) instead.
+Classify a domain name against the IAB taxonomy using `zlm-v1-iab-domain-classifier`. It infers the categories that characterize a site as a whole from the hostname alone — no crawl, no page text — which keeps payloads roughly 10x smaller than page-level classification. Use it for bidstream enrichment, allow/deny-list scoring, and inventory-level targeting; when you have the page text and need per-URL precision, use [`classify_iab`](#44-classify_iab) instead.
 
 **Synopsis**
 ```
@@ -444,7 +423,7 @@ zerogpu classify_domain nytimes.com
 
 ---
 
-### 4.10 `responses`
+### 4.9 `responses`
 
 Call the Responses API with any model. The model id is sent exactly as given — the CLI does not check it against a list, so the API decides whether it exists.
 
@@ -498,7 +477,7 @@ Email [PERSON] at [EMAIL] about invoice 12345.
 
 ---
 
-### 4.11 `chat_completions`
+### 4.10 `chat_completions`
 
 Call the Chat Completions API with any model. Alias: `chat-completions`.
 
@@ -541,11 +520,11 @@ zerogpu chat_completions "The application is built with Python 3.11 and uses Pos
 }
 ```
 
-**Outcomes** — as for [`responses`](#410-responses), except a response with no message content exits `1` with `Response did not contain any message content.` + raw JSON dump.
+**Outcomes** — as for [`responses`](#49-responses), except a response with no message content exits `1` with `Response did not contain any message content.` + raw JSON dump.
 
 ---
 
-### 4.12 `moderations`
+### 4.11 `moderations`
 
 Call the Moderations API with any model and print the response.
 
@@ -569,11 +548,11 @@ zerogpu moderations "Screen this comment before we publish it." -m zlm-v1-modera
 
 **Expected output** — the moderations response as JSON: `results[].flagged`, `results[].categories`, and `results[].category_scores`.
 
-**Outcomes** — as for [`responses`](#410-responses); there is no content to extract, so a successful response is always printed.
+**Outcomes** — as for [`responses`](#49-responses); there is no content to extract, so a successful response is always printed.
 
 ---
 
-### 4.13 `embeddings`
+### 4.12 `embeddings`
 
 Call the Embeddings API with any model and print the response.
 
@@ -597,13 +576,13 @@ zerogpu embeddings "ZeroGPU runs small models at the edge." -m all-minilm-l6-v2
 
 **Expected output** — the embeddings response as JSON: `data[].embedding` holds the vector and `usage` the input tokens.
 
-**Outcomes** — as for [`moderations`](#412-moderations).
+**Outcomes** — as for [`moderations`](#411-moderations).
 
 ---
 
 ## 5. Network & API Contract
 
-The endpoint commands (4.10–4.13) POST to the endpoint they are named for — `/v1/responses`, `/v1/chat/completions`, `/v1/moderations`, `/v1/embeddings` — with the headers below. The rest of this section describes the task commands.
+The endpoint commands (4.9–4.12) POST to the endpoint they are named for — `/v1/responses`, `/v1/chat/completions`, `/v1/moderations`, `/v1/embeddings` — with the headers below. The rest of this section describes the task commands.
 
 All inference commands POST to:
 
