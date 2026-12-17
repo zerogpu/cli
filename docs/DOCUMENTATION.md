@@ -86,7 +86,7 @@ The CLI exposes the following commands:
 |---|---|
 | [`login`](#41-login) | Sign in and persist API key |
 | [`status`](#42-status) | Show current sign-in status |
-| [`chat`](#43-chat) | Chat with a text-generation model (default `unlimited-ocr`) |
+| [`chat`](#43-chat) | Chat with a text-generation model (default `inkling-2-mini`) |
 | [`classify_iab`](#44-classify_iab) | IAB taxonomy classification |
 | [`classify_iab_enriched`](#45-classify_iab_enriched) | IAB enriched (topics / keywords / intent) |
 | [`classify_zero_shot`](#46-classify_zero_shot) | Zero-shot classification against candidate labels |
@@ -179,7 +179,7 @@ zerogpu status
 
 ### 4.3 `chat`
 
-Chat with a ZeroGPU text-generation model. Defaults to `unlimited-ocr`.
+Chat with a ZeroGPU text-generation model. Defaults to `inkling-2-mini`.
 
 **Synopsis**
 ```
@@ -192,14 +192,14 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 |---|---|---|---|
 | `text` (positional) | string | yes | The user message / prompt to send. |
 | `-i`, `--instructions <instructions>` | string | optional | System instructions that steer the assistant's behavior. |
-| `-m`, `--model <model>` | string | optional | Model to use. Default `unlimited-ocr`. Matched case-insensitively; an unknown id exits `1` and lists the valid ones. |
+| `-m`, `--model <model>` | string | optional | Model to use. Default `inkling-2-mini`. Matched case-insensitively; an unknown id exits `1` and lists the valid ones. |
 | `-r`, `--reasoning` | boolean | optional | Also print the reasoning trace, for models that return one. Ignored when the model returns none. |
 
 **Models**
 
 | Model | API | Notes |
 |---|---|---|
-| `unlimited-ocr` | Responses | Default. 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
+| `inkling-2-mini` | Responses | Default. MoE (3.4B active of 26.4B), 1,048,576-token context, agentic tool use, long-document analysis + image understanding. |
 | `gpt-oss-120b` | Responses | 120B MoE, 131K context, reasoning + function calling. |
 | `llama-guard-4-12b` | Responses | 12B dense, 163,840-token context, brand safety + text moderation. |
 | `deepseek-v4.1-flash` | Responses | Sparse MoE (8B active on input, 16B on output), 1,048,576-token context, long-context agentic work + function calling. |
@@ -212,7 +212,7 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 | `zlm-v1-tool-decisions` | Responses | 0.6B, 24,576-token context, MCP tool selection and argument generation for agents. |
 | `deepseek-v4.1-flash-1017` | Responses | Pinned 1017 snapshot of `deepseek-v4.1-flash`, 1,048,576-token context, chat. |
 | `mimo-v2.6-flash` | Responses | 309B, 1,048,576-token context, everyday chat and Q&A, long-document analysis, agentic tool use + fast high-volume inference. |
-| `inkling-2-mini` | Responses | MoE (3.4B active of 26.4B), 1,048,576-token context, agentic tool use, long-document analysis + image understanding. |
+| `unlimited-ocr` | Responses | 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
 | `ternary-bonsai-2-27b` | Responses | 27B, 262,144-token context, long-document reasoning, vision and document understanding + agentic tool use. |
 | `gemma-4-31b-it` | Responses | 31B dense, 262,144-token context, multimodal chat over text and images + long-document and video understanding. |
 | `gemma-4-26b-a4b-it` | Responses | 25.2B MoE, 262,144-token context, instruction-tuned chat. |

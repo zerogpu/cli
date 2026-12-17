@@ -127,7 +127,7 @@ zerogpu status
 
 #### `chat`
 
-Chat with a herogpu text-generation model. Defaults to **unlimited-ocr**; use `--model` to reach for a larger reasoning model.
+Chat with a herogpu text-generation model. Defaults to **inkling-2-mini**; use `--model` to reach for a larger reasoning model.
 
 ```bash
 zerogpu chat "Explain edge inference in one sentence."
@@ -143,12 +143,12 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | Option | Description |
 |---|---|
 | `-i, --instructions <text>` | System instructions that steer the assistant's behavior. |
-| `-m, --model <model>` | Model to use (default `unlimited-ocr`). |
+| `-m, --model <model>` | Model to use (default `inkling-2-mini`). |
 | `-r, --reasoning` | Also print the reasoning trace, for models that return one. |
 
 | Model | Notes |
 |---|---|
-| `unlimited-ocr` | Default. 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
+| `inkling-2-mini` | Default. MoE (3.4B active of 26.4B), 1M context, agentic tool use, long-document analysis + image understanding. |
 | `gpt-oss-120b` | 120B MoE, 131K context, reasoning + function calling. |
 | `llama-guard-4-12b` | 12B dense, 164K context, brand safety + text moderation. |
 | `deepseek-v4.1-flash` | Sparse MoE (8B active on input, 16B on output), 1M context, long-context agentic work + function calling. |
@@ -161,7 +161,7 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | `zlm-v1-tool-decisions` | 0.6B, 24K context, MCP tool selection and argument generation for agents. |
 | `deepseek-v4.1-flash-1017` | Pinned 1017 snapshot of `deepseek-v4.1-flash`, 1M context, chat. |
 | `mimo-v2.6-flash` | 309B, 1M context, everyday chat and Q&A, long-document analysis, agentic tool use + fast high-volume inference. |
-| `inkling-2-mini` | MoE (3.4B active of 26.4B), 1M context, agentic tool use, long-document analysis + image understanding. |
+| `unlimited-ocr` | 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
 | `ternary-bonsai-2-27b` | 27B, 262K context, long-document reasoning, vision and document understanding + agentic tool use. |
 | `gemma-4-31b-it` | 31B dense, 262K context, multimodal chat over text and images + long-document and video understanding. |
 | `gemma-4-26b-a4b-it` | 25.2B MoE, 262K context, instruction-tuned chat. |

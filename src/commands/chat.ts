@@ -14,7 +14,7 @@ import {
 } from "../lib/responses.js";
 import { recordAndMaybeNotify } from "../lib/savings.js";
 
-const DEFAULT_MODEL = "unlimited-ocr";
+const DEFAULT_MODEL = "inkling-2-mini";
 
 // Text-generation models `--model` accepts, and the API each one speaks.
 // qwen3-30b-a3b-fp8 is Chat Completions only — it has no Responses endpoint.
