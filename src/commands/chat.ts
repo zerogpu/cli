@@ -14,14 +14,12 @@ import {
 } from "../lib/responses.js";
 import { recordAndMaybeNotify } from "../lib/savings.js";
 
-const DEFAULT_MODEL = "LFM2.5-1.2B-Instruct";
+const DEFAULT_MODEL = "deepseek-v4.1-flash";
 
 // Text-generation models `--model` accepts, and the API each one speaks.
 // qwen3-30b-a3b-fp8 is Chat Completions only — it has no Responses endpoint.
 // Source: https://docs.zerogpu.ai/docs/text-generation
 const CHAT_MODELS: Record<string, "responses" | "chat-completions"> = {
-  "LFM2.5-1.2B-Instruct": "responses",
-  "LFM2.5-1.2B-Thinking": "responses",
   "gpt-oss-120b": "responses",
   "llama-guard-4-12b": "responses",
   "deepseek-v4.1-flash": "responses",
@@ -32,6 +30,12 @@ const CHAT_MODELS: Record<string, "responses" | "chat-completions"> = {
   "gpt-5.4-nano": "responses",
   "qwen3.6-35b-a3b": "responses",
   "zlm-v1-tool-decisions": "responses",
+  "deepseek-v4.1-flash-1017": "responses",
+  "mimo-v2.6-flash": "responses",
+  "inkling-2-mini": "responses",
+  "ternary-bonsai-2-27b": "responses",
+  "gemma-4-31b-it": "responses",
+  "gemma-4-26b-a4b-it": "responses",
   "qwen3-30b-a3b-fp8": "chat-completions",
 };
 

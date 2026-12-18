@@ -27,31 +27,46 @@ export const ZGPU_PRICING: Record<string, { in: number; out: number }> = {
   "gpt-oss-120b": { in: 0.15, out: 0.6 },
   "qwen3-30b-a3b-fp8": { in: 0.1, out: 0.45 },
   "qwen3.6-35b-a3b": { in: 0.2, out: 1.5 },
-  "glm-5.3-flash": { in: 0.1, out: 0.35 },
-  "deepseek-v4.1-flash": { in: 0.3, out: 1.2 },
+  "glm-5.3-flash": { in: 0.1, out: 0.3 },
+  "deepseek-v4.1-flash": { in: 0.1, out: 0.5 },
+  "deepseek-v4.1-flash-1017": { in: 0.1, out: 0.5 },
+  "mimo-v2.6-flash": { in: 0.1, out: 0.28 },
+  "inkling-2-mini": { in: 0.05, out: 0.25 },
+  "ternary-bonsai-2-27b": { in: 0.1, out: 0.6 },
+  "gemma-4-31b-it": { in: 0.2, out: 0.4 },
+  "gemma-4-26b-a4b-it": { in: 0.1, out: 0.4 },
+  // Billed per page read, not per token — see ZGPU_PAGE_PRICING.
+  "unlimited-ocr": { in: 0, out: 0 },
   "llama-guard-4-12b": { in: 0.18, out: 0.18 },
   "llama-3.1-8b-instruct-fast": { in: 0.15, out: 0.28 },
   "llama-3.2-3b-instruct-fast": { in: 0.05, out: 0.3 },
-  "zlm-v1-tool-decisions": { in: 0.05, out: 0.15 },
-  "zlm-v1-iab-classify-edge": { in: 0.02, out: 0.05 },
-  "zlm-v2-iab-classify-edge-enriched": { in: 0.05, out: 0.15 },
-  "zlm-v1-iab-domain-classifier": { in: 0.02, out: 0.05 },
-  "zlm-v1-signal-extract": { in: 0.04, out: 0.1 },
+  "gpt-oss-20b": { in: 0.02, out: 0.1 },
+  "zlm-v1-tool-decisions": { in: 0.04, out: 0 },
+  "zlm-v1-iab-classify-edge": { in: 0.04, out: 0 },
+  "zlm-v2-iab-classify-edge-enriched": { in: 0.04, out: 0 },
+  "zlm-v1-iab-domain-classifier": { in: 0.02, out: 0 },
+  "zlm-v1-signal-extract": { in: 0.02, out: 0 },
   "gliner2.5-base-v1": { in: 0.02, out: 0.05 },
   "gliner2.5-multi-v1": { in: 0.02, out: 0.05 },
-  "gliner2.5-decide-v1": { in: 0.004, out: 0 },
+  "gliner2.5-decide-v1": { in: 0.01, out: 0 },
+  "d1.2": { in: 0.04, out: 0 },
   "deberta-v3-small": { in: 0.02, out: 0.05 },
-  "LFM2.5-1.2B-Thinking": { in: 0.02, out: 0.05 },
-  "LFM2.5-1.2B-Instruct": { in: 0.02, out: 0.05 },
-  "zlm-v1-moderation-edge": { in: 0.1, out: 0.15 },
+  "zlm-v1-moderation-edge": { in: 0.04, out: 0 },
   // The speech models publish $0 for both token rates in the catalog.
   "whisper-tiny": { in: 0, out: 0 },
   "chatterbox-nano": { in: 0, out: 0 },
+  "chatterbox": { in: 0, out: 0 },
   // Embedding models bill input tokens only; there are no output tokens to
   // charge, so `out: 0` is the real rate, not a placeholder.
   "all-minilm-l6-v2": { in: 0.004, out: 0 },
   "bge-small-en-v1.5": { in: 0.004, out: 0 },
 };
+// USD per page read, for models billed by the page rather than the token. Their
+// per-token rates above are 0; the cost comes from `usage.pages_processed`.
+export const ZGPU_PAGE_PRICING: Record<string, number> = {
+  "unlimited-ocr": 0.001,
+};
+
 // Conservative fallback for any model id not in the table above: the priciest
 // published rate, so an unlisted model never overstates savings. Currently
 // gpt-4.1-mini, which holds both the highest input and the highest output rate.

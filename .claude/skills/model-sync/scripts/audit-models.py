@@ -389,7 +389,17 @@ def main():
                 )
 
         # --- chat --model -----------------------------------------------------
-        if task in CHAT_TASKS:
+        # A Text Generation model that a dedicated task command calls instead
+        # (unlimited-ocr -> parse_document) is not a chat model: chat must not
+        # list it. See "Dedicated commands" in SKILL.md.
+        dedicated = [c[1] for c in commands if c[2] == mid and c[0] != CHAT]
+        if task in CHAT_TASKS and dedicated:
+            if mid in chat_models:
+                prose.append(
+                    f"{CHAT}:{chat_models[mid][1] + 1}: in CHAT_MODELS but the "
+                    f"`{dedicated[0]}` command owns it — drop it from chat"
+                )
+        elif task in CHAT_TASKS:
             if mid not in chat_models:
                 missing.append(f"{CHAT}: not accepted by `chat --model` (CHAT_MODELS)")
             for rel, rows in ((README, readme_rows), (REFERENCE, reference_rows)):
