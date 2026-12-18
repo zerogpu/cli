@@ -27,11 +27,16 @@ The official command-line interface for [herogpu](https://herogpu.com/) (formerl
   - [Chat & Generation](#chat--generation)
     - [`chat`](#chat)
     - [`summarize`](#summarize)
+    - [`summarize_20b`](#summarize_20b)
   - [Classification](#classification)
     - [`classify_iab`](#classify_iab)
     - [`classify_iab_enriched`](#classify_iab_enriched)
     - [`classify_domain`](#classify_domain)
     - [`classify_zero_shot`](#classify_zero_shot)
+    - [`decide_d1`](#decide_d1)
+  - [Documents & Speech](#documents--speech)
+    - [`parse_document`](#parse_document)
+    - [`synthesize_speech_chatterbox`](#synthesize_speech_chatterbox)
   - [Endpoints](#endpoints)
     - [`responses`](#responses)
     - [`chat_completions`](#chat_completions)
@@ -127,7 +132,7 @@ zerogpu status
 
 #### `chat`
 
-Chat with a herogpu text-generation model. Defaults to **inkling-2-mini**; use `--model` to reach for a larger reasoning model.
+Chat with a herogpu text-generation model. Defaults to **deepseek-v4.1-flash**; use `--model` to reach for a larger reasoning model.
 
 ```bash
 zerogpu chat "Explain edge inference in one sentence."
@@ -143,15 +148,14 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | Option | Description |
 |---|---|
 | `-i, --instructions <text>` | System instructions that steer the assistant's behavior. |
-| `-m, --model <model>` | Model to use (default `inkling-2-mini`). |
+| `-m, --model <model>` | Model to use (default `deepseek-v4.1-flash`). |
 | `-r, --reasoning` | Also print the reasoning trace, for models that return one. |
 
 | Model | Notes |
 |---|---|
-| `inkling-2-mini` | Default. MoE (3.4B active of 26.4B), 1M context, agentic tool use, long-document analysis + image understanding. |
+| `deepseek-v4.1-flash` | Default. Sparse MoE (8B active on input, 16B on output), 1M context, long-context agentic work + function calling. |
 | `gpt-oss-120b` | 120B MoE, 131K context, reasoning + function calling. |
 | `llama-guard-4-12b` | 12B dense, 164K context, brand safety + text moderation. |
-| `deepseek-v4.1-flash` | Sparse MoE (8B active on input, 16B on output), 1M context, long-context agentic work + function calling. |
 | `glm-5.3-flash` | 1M context, coding and long-horizon agent work + function calling. |
 | `gpt-4.1-mini` | 1M context, coding + function calling, with structured outputs. |
 | `gpt-6-luna` | 272K context, reasoning + function calling, text and image input. |
@@ -161,7 +165,7 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | `zlm-v1-tool-decisions` | 0.6B, 24K context, MCP tool selection and argument generation for agents. |
 | `deepseek-v4.1-flash-1017` | Pinned 1017 snapshot of `deepseek-v4.1-flash`, 1M context, chat. |
 | `mimo-v2.6-flash` | 309B, 1M context, everyday chat and Q&A, long-document analysis, agentic tool use + fast high-volume inference. |
-| `unlimited-ocr` | 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
+| `inkling-2-mini` | MoE (3.4B active of 26.4B), 1M context, agentic tool use, long-document analysis + image understanding. |
 | `ternary-bonsai-2-27b` | 27B, 262K context, long-document reasoning, vision and document understanding + agentic tool use. |
 | `gemma-4-31b-it` | 31B dense, 262K context, multimodal chat over text and images + long-document and video understanding. |
 | `gemma-4-26b-a4b-it` | 25.2B MoE, 262K context, instruction-tuned chat. |
@@ -176,6 +180,19 @@ Summarize text with the **llama-3.1-8b-instruct-fast** model.
 ```bash
 zerogpu summarize "Long article text goes here..."
 ```
+
+#### `summarize_20b`
+
+Summarize text with **gpt-oss-20b**, a 21B (3.6B active) mixture-of-experts reasoning model with a 131K context — for longer passages than `summarize` handles. Reads from stdin when no text is given.
+
+```bash
+zerogpu summarize_20b "Long article text goes here..."
+cat report.txt | zerogpu summarize_20b --max-tokens 300
+```
+
+| Option | Description |
+|---|---|
+| `--max-tokens <n>` | Upper bound on the summary length, in tokens. |
 
 ---
 
@@ -225,6 +242,57 @@ zerogpu classify_zero_shot "The stock market dropped 3% today." \
 |---|---|
 | `-l, --label <label>` | Candidate label (repeatable). |
 | `--labels <a,b,c>` | Comma-separated list of candidate labels. |
+
+#### `decide_d1`
+
+Ask **d1.2** up to 16 named questions about one piece of content in a single call, on `/v1/systemone` — the only endpoint d1.2 serves. Each question is a yes/no (`noul`), a pick-one (`choice`), or a rubric rating (`score`), and each answer comes back under its name with calibrated probabilities. Billed on input tokens only.
+
+```bash
+zerogpu decide_d1 "Can I get a refund for order 1234?" -q '{
+  "is_complaint": {"type": "noul"},
+  "route":   {"type": "choice", "criteria": {"billing": null, "shipping": null, "tech": null}},
+  "urgency": {"type": "score",  "criteria": ["not urgent", "soon", "immediately"]}
+}'
+```
+
+| Option | Description |
+|---|---|
+| `-q, --questions <json>` | **Required.** JSON object of 1–16 named questions, each `{type, instructions?, criteria?}` (up to 32 criteria). |
+| `--json-state` | Parse the content as JSON and send it as an object or array. |
+
+Prints the `answers` object: `noul` carries the probability of yes; `choice` carries `choice`, `confidence`, and `probabilities`; `score` carries the probability-weighted `score`, `confidence`, `legend`, and `probabilities`.
+
+---
+
+### Documents & Speech
+
+#### `parse_document`
+
+Parse a PDF, scan, or image into Markdown with **unlimited-ocr** — tables as HTML, formulas as LaTeX. Pass a local file (up to 24 MB) or an `https://` URL; PDF, PNG, JPEG, WebP, GIF, TIFF, and BMP are accepted, up to 100 pages per request.
+
+```bash
+zerogpu parse_document invoice.pdf > invoice.md
+zerogpu parse_document https://example.com/report.pdf
+```
+
+Billed at $0.001 per page read; the page count and cost are printed to stderr. A long document can take up to about 90 seconds.
+
+#### `synthesize_speech_chatterbox`
+
+Speak text with **chatterbox** (0.5B) and write the audio to a file, optionally cloning a voice zero-shot from a short reference clip. Inline tags such as `[dramatic]` or `[happy]` steer delivery. English only, up to 2,000 characters.
+
+```bash
+zerogpu synthesize_speech_chatterbox "[happy] Hello from the edge." -o hello.mp3
+zerogpu synthesize_speech_chatterbox "Testing a cloned voice." --voice-sample me.wav -o clone.wav -f wav
+```
+
+| Option | Description |
+|---|---|
+| `-o, --output <file>` | Where to write the audio (default `speech.mp3`). |
+| `-f, --format <format>` | `mp3` (default), `wav`, `opus`, `aac`, `flac`, or `pcm`. |
+| `--voice-sample <file>` | Reference clip to clone: 6–30 s, up to 10 MB, mp3, m4a, wav, flac, ogg, webm, or mp4. |
+
+Billed per second of generated audio.
 
 ---
 

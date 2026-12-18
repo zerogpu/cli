@@ -14,7 +14,7 @@ import {
 } from "../lib/responses.js";
 import { recordAndMaybeNotify } from "../lib/savings.js";
 
-const DEFAULT_MODEL = "inkling-2-mini";
+const DEFAULT_MODEL = "deepseek-v4.1-flash";
 
 // Text-generation models `--model` accepts, and the API each one speaks.
 // qwen3-30b-a3b-fp8 is Chat Completions only — it has no Responses endpoint.
@@ -33,7 +33,6 @@ const CHAT_MODELS: Record<string, "responses" | "chat-completions"> = {
   "deepseek-v4.1-flash-1017": "responses",
   "mimo-v2.6-flash": "responses",
   "inkling-2-mini": "responses",
-  "unlimited-ocr": "responses",
   "ternary-bonsai-2-27b": "responses",
   "gemma-4-31b-it": "responses",
   "gemma-4-26b-a4b-it": "responses",

@@ -94,7 +94,7 @@ The payload does **not** say which endpoint a model is routable on, and a null `
 
 ### 2.3 Every other task — pricing and the endpoint commands
 
-A model whose task is not `Text Generation` gets [2.1](#21-pricing--every-model), and that makes it fully added: the endpoint commands already call any model by id — `zerogpu embeddings -m <id>` for `Text Embedding`, `zerogpu moderations -m <id>` for `Text Moderation`, `zerogpu chat_completions -m <id>` for everything else — so it is callable without a new command. Do not create a per-task command for it. List each such model in the summary with the endpoint command that calls it.
+A model whose task is not `Text Generation` gets [2.1](#21-pricing--every-model), and that makes it fully added: the endpoint commands already call any model by id — `zerogpu embeddings -m <id>` for `Text Embedding`, `zerogpu moderations -m <id>` for `Text Moderation`, `zerogpu chat_completions -m <id>` for everything else — so it is callable without a new command. Do not create a per-task command for it. List each such model in the summary with the endpoint command that calls it. The exception is a model the docs (`zerogpu/docs`, `api-reference/models/<id>.mdx`) say is routable only on an endpoint no endpoint command covers — `/v1/systemone`, `/v1/audio/speech` — or one whose input is not text: it needs a dedicated command, as in [Dedicated commands](#dedicated-commands). When such a model is new, say so in the summary rather than claiming `chat_completions` calls it.
 
 ### 2.4 Re-audit that model
 
@@ -109,7 +109,7 @@ A CLI id that an API id extends — `deepseek-v4-flash` in the CLI, `deepseek-v4
 A model the API does not return is removed from the CLI, in full, without asking. The audit prints every file that mentions it under `REMOVE:`; work that list to completion:
 
 1. **Pricing** — drop it from `ZGPU_PRICING` and `CATALOG`, from the `never overstates savings` model list, and delete any comment above `CATALOG` that exempts it. Re-run `--fix` for the fallback.
-2. **`chat --model`** — drop it from `CHAT_MODELS` and the comment above it; delete its rows in both Models tables and every `-m <id>` example; fix the sentences and lists that name it (`README.md` routing sentence, `docs/DOCUMENTATION.md` §1 bullet, routing paragraph, and §5, `docs/ADDING_COMMANDS.md`). If it was `DEFAULT_MODEL`, the new default is the remaining Text Generation model with the lowest input price, ties broken by the highest `displayPriority`; update every "Defaults to" and "Default." mention.
+2. **`chat --model`** — drop it from `CHAT_MODELS` and the comment above it; delete its rows in both Models tables and every `-m <id>` example; fix the sentences and lists that name it (`README.md` routing sentence, `docs/DOCUMENTATION.md` §1 bullet, routing paragraph, and §5, `docs/ADDING_COMMANDS.md`). If it was `DEFAULT_MODEL`, the new default is the remaining **general chat** model in `CHAT_MODELS` with the lowest input price, ties broken by the highest `displayPriority` — never a model owned by a dedicated command, and never a narrow specialist (`zlm-v1-tool-decisions`); update every "Defaults to" and "Default." mention.
 3. **A command whose model is gone** — delete `src/commands/<name>.ts` and its import and `register…Command(program)` call in `src/cli.ts`. In `README.md`, delete its Table of Contents entry and its `####` section. In `docs/DOCUMENTATION.md`, delete its row in the §4 command table and its `###` section, then renumber the sections after it and every `#4NN-…` anchor that points at them.
 4. **Tests and comments** — a test that uses the id as sample data (`recordAndMaybeNotify({ model: … })`, `computeCallSavings(…, "<id>")`) gets a surviving model with the same rates, so its assertions still hold. Any other comment naming it is rewritten or deleted.
 5. **Cascade.** When a removal leaves a list, sentence, or table naming no models — the Chat Completions routing sentence, the §5 exceptions — delete it rather than leaving it empty.
@@ -129,6 +129,20 @@ There is no exemption list. A model the API does not return is not a ZeroGPU mod
 | `pricing.description` | Raw marketing copy. A source for a **new** notes cell's claims — never grounds for rewording an existing one. |
 | `pricing.sample_responses_body` / `sample_chat_completions_body` | The route of a **new** chat model, nothing more (see [Endpoint support](#endpoint-support)). |
 | `displayPriority` | The dashboard's descending order — the tie-break for a new default model, nothing more. |
+
+### Dedicated commands
+
+Decided on zerogpu/zerogpu-mcp#41 and mirrored here. These hold on every run:
+
+| Model | Command | Endpoint | Why |
+| --- | --- | --- | --- |
+| `deepseek-v4.1-flash` | `chat` (its `DEFAULT_MODEL`) | `/v1/responses` | Chosen default, not price-picked; keep it while the API returns it. |
+| `unlimited-ocr` | `parse_document` | `/v1/chat/completions`, a `file` content part | A document parser, not a chat model — never in `CHAT_MODELS`, even though its task is `Text Generation`. Billed per page (`ZGPU_PAGE_PRICING`, from `usage.pages_processed`), 100 s timeout. |
+| `d1.2` | `decide_d1` | `/v1/systemone` | The only endpoint d1.2 serves; `chat_completions -m d1.2` fails. |
+| `chatterbox` | `synthesize_speech_chatterbox` | `/v1/audio/speech` | The only endpoint it serves. Billed per second of audio. |
+| `gpt-oss-20b` | `summarize_20b` | `/v1/chat/completions` | Summarization option beside `summarize`. |
+
+The audit skips the chat surfaces for a Text Generation model whose id a non-chat command's `MODEL` constant names, and flags it if it reappears in `CHAT_MODELS`. Command names match the MCP server's tools (`zerogpu_<name>`).
 
 ### Task mapping
 

@@ -35,6 +35,7 @@ export const ZGPU_PRICING: Record<string, { in: number; out: number }> = {
   "ternary-bonsai-2-27b": { in: 0.1, out: 0.6 },
   "gemma-4-31b-it": { in: 0.2, out: 0.4 },
   "gemma-4-26b-a4b-it": { in: 0.1, out: 0.4 },
+  // Billed per page read, not per token — see ZGPU_PAGE_PRICING.
   "unlimited-ocr": { in: 0, out: 0 },
   "llama-guard-4-12b": { in: 0.18, out: 0.18 },
   "llama-3.1-8b-instruct-fast": { in: 0.15, out: 0.28 },
@@ -60,6 +61,12 @@ export const ZGPU_PRICING: Record<string, { in: number; out: number }> = {
   "all-minilm-l6-v2": { in: 0.004, out: 0 },
   "bge-small-en-v1.5": { in: 0.004, out: 0 },
 };
+// USD per page read, for models billed by the page rather than the token. Their
+// per-token rates above are 0; the cost comes from `usage.pages_processed`.
+export const ZGPU_PAGE_PRICING: Record<string, number> = {
+  "unlimited-ocr": 0.001,
+};
+
 // Conservative fallback for any model id not in the table above: the priciest
 // published rate, so an unlisted model never overstates savings. Currently
 // gpt-4.1-mini, which holds both the highest input and the highest output rate.

@@ -60,6 +60,8 @@ export async function postJson(
   endpoint: string,
   apiKey: string,
   body: Record<string, unknown>,
+  // Overrides fetch's default (no timeout) for a call that legitimately runs long.
+  timeoutMs?: number,
 ): Promise<unknown> {
   let response: Response;
   try {
@@ -70,6 +72,7 @@ export async function postJson(
         "x-api-key": apiKey,
       },
       body: JSON.stringify(body),
+      ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

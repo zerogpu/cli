@@ -10,12 +10,16 @@ import { registerClassifyIabCommand } from "./commands/classifyIab.js";
 import { registerClassifyIabEnrichedCommand } from "./commands/classifyIabEnriched.js";
 import { registerClassifyZeroShotCommand } from "./commands/classifyZeroShot.js";
 import { registerCostSavingsCommand } from "./commands/costSavings.js";
+import { registerDecideD1Command } from "./commands/decideD1.js";
 import { registerEmbeddingsCommand } from "./commands/embeddings.js";
 import { registerLoginCommand } from "./commands/login.js";
 import { registerModerationsCommand } from "./commands/moderations.js";
+import { registerParseDocumentCommand } from "./commands/parseDocument.js";
 import { registerResponsesCommand } from "./commands/responses.js";
 import { registerStatusCommand } from "./commands/status.js";
 import { registerSummarizeCommand } from "./commands/summarize.js";
+import { registerSummarize20bCommand } from "./commands/summarize20b.js";
+import { registerSynthesizeSpeechChatterboxCommand } from "./commands/synthesizeSpeechChatterbox.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(
@@ -96,6 +100,10 @@ export function buildProgram(): Command {
   registerClassifyDomainCommand(program);
   registerClassifyZeroShotCommand(program);
   registerSummarizeCommand(program);
+  registerSummarize20bCommand(program);
+  registerDecideD1Command(program);
+  registerParseDocumentCommand(program);
+  registerSynthesizeSpeechChatterboxCommand(program);
   registerChatCommand(program);
   registerResponsesCommand(program);
   registerChatCompletionsCommand(program);

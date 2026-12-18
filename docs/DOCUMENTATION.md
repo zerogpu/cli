@@ -4,9 +4,12 @@
 
 `zerogpu-cli` is the official command-line interface for [ZeroGPU](https://zerogpu.ai), a distributed / edge inference platform for small language models (SLMs) and nano language models. The CLI is a thin, OpenAI-compatible client around the ZeroGPU **Responses API** (`https://api.zerogpu.ai/v1/responses`) — and, for models served only there, the **Chat Completions API** (`https://api.zerogpu.ai/v1/chat/completions`) — that lets you call a curated set of edge-optimized models directly from your terminal for common NLP workloads:
 
-- Reasoning and tool-use chat (`gpt-oss-120b`, `llama-guard-4-12b`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-4.1-mini`, `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`, `qwen3.6-35b-a3b`, `zlm-v1-tool-decisions`, `deepseek-v4.1-flash-1017`, `mimo-v2.6-flash`, `inkling-2-mini`, `unlimited-ocr`, `ternary-bonsai-2-27b`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`, `qwen3-30b-a3b-fp8`)
+- Reasoning and tool-use chat (`gpt-oss-120b`, `llama-guard-4-12b`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-4.1-mini`, `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`, `qwen3.6-35b-a3b`, `zlm-v1-tool-decisions`, `deepseek-v4.1-flash-1017`, `mimo-v2.6-flash`, `inkling-2-mini`, `ternary-bonsai-2-27b`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`, `qwen3-30b-a3b-fp8`)
 - IAB content/audience classification (`zlm-v1-iab-classify-edge`, `zlm-v2-iab-classify-edge-enriched`)
 - Domain-level IAB classification (`zlm-v1-iab-domain-classifier`)
+- Yes/no, choice, and score decisions on System One (`d1.2`)
+- Document parsing and OCR (`unlimited-ocr`)
+- Text to speech (`chatterbox`)
 - Zero-shot classification (`deberta-v3-small`)
 - Text summarization (`llama-3.1-8b-instruct-fast`)
 
@@ -86,18 +89,22 @@ The CLI exposes the following commands:
 |---|---|
 | [`login`](#41-login) | Sign in and persist API key |
 | [`status`](#42-status) | Show current sign-in status |
-| [`chat`](#43-chat) | Chat with a text-generation model (default `inkling-2-mini`) |
+| [`chat`](#43-chat) | Chat with a text-generation model (default `deepseek-v4.1-flash`) |
 | [`classify_iab`](#44-classify_iab) | IAB taxonomy classification |
 | [`classify_iab_enriched`](#45-classify_iab_enriched) | IAB enriched (topics / keywords / intent) |
 | [`classify_zero_shot`](#46-classify_zero_shot) | Zero-shot classification against candidate labels |
 | [`summarize`](#47-summarize) | Summarize text with `llama-3.1-8b-instruct-fast` |
 | [`classify_domain`](#48-classify_domain) | Domain-level IAB classification |
-| [`responses`](#49-responses) | Call `/v1/responses` with any model |
-| [`chat_completions`](#410-chat_completions) | Call `/v1/chat/completions` with any model |
-| [`moderations`](#411-moderations) | Call `/v1/moderations` with any model |
-| [`embeddings`](#412-embeddings) | Call `/v1/embeddings` with any model |
+| [`summarize_20b`](#49-summarize_20b) | Summarize text with `gpt-oss-20b` |
+| [`decide_d1`](#410-decide_d1) | Named yes/no, choice, and score questions with `d1.2` on `/v1/systemone` |
+| [`parse_document`](#411-parse_document) | Parse a document to Markdown with `unlimited-ocr` |
+| [`synthesize_speech_chatterbox`](#412-synthesize_speech_chatterbox) | Text to speech with `chatterbox` |
+| [`responses`](#413-responses) | Call `/v1/responses` with any model |
+| [`chat_completions`](#414-chat_completions) | Call `/v1/chat/completions` with any model |
+| [`moderations`](#415-moderations) | Call `/v1/moderations` with any model |
+| [`embeddings`](#416-embeddings) | Call `/v1/embeddings` with any model |
 
-Commands 4.1–4.8 each wrap one task and pin its model. The endpoint commands, 4.9–4.12, take the model from `--model` and keep no model list, so a model the platform adds or renames works with them without a CLI release.
+Commands 4.1–4.12 each wrap one task and pin its model. The endpoint commands, 4.13–4.16, take the model from `--model` and keep no model list, so a model the platform adds or renames works with them without a CLI release.
 
 ### Common exit codes
 | Code | Meaning |
@@ -179,7 +186,7 @@ zerogpu status
 
 ### 4.3 `chat`
 
-Chat with a ZeroGPU text-generation model. Defaults to `inkling-2-mini`.
+Chat with a ZeroGPU text-generation model. Defaults to `deepseek-v4.1-flash`.
 
 **Synopsis**
 ```
@@ -192,17 +199,16 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 |---|---|---|---|
 | `text` (positional) | string | yes | The user message / prompt to send. |
 | `-i`, `--instructions <instructions>` | string | optional | System instructions that steer the assistant's behavior. |
-| `-m`, `--model <model>` | string | optional | Model to use. Default `inkling-2-mini`. Matched case-insensitively; an unknown id exits `1` and lists the valid ones. |
+| `-m`, `--model <model>` | string | optional | Model to use. Default `deepseek-v4.1-flash`. Matched case-insensitively; an unknown id exits `1` and lists the valid ones. |
 | `-r`, `--reasoning` | boolean | optional | Also print the reasoning trace, for models that return one. Ignored when the model returns none. |
 
 **Models**
 
 | Model | API | Notes |
 |---|---|---|
-| `inkling-2-mini` | Responses | Default. MoE (3.4B active of 26.4B), 1,048,576-token context, agentic tool use, long-document analysis + image understanding. |
+| `deepseek-v4.1-flash` | Responses | Default. Sparse MoE (8B active on input, 16B on output), 1,048,576-token context, long-context agentic work + function calling. |
 | `gpt-oss-120b` | Responses | 120B MoE, 131K context, reasoning + function calling. |
 | `llama-guard-4-12b` | Responses | 12B dense, 163,840-token context, brand safety + text moderation. |
-| `deepseek-v4.1-flash` | Responses | Sparse MoE (8B active on input, 16B on output), 1,048,576-token context, long-context agentic work + function calling. |
 | `glm-5.3-flash` | Responses | 1,048,576-token context, coding and long-horizon agent work + function calling. |
 | `gpt-4.1-mini` | Responses | 1,047,576-token context, coding + function calling, with structured outputs. |
 | `gpt-6-luna` | Responses | 272,000-token context, reasoning + function calling, text and image input. |
@@ -212,7 +218,7 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 | `zlm-v1-tool-decisions` | Responses | 0.6B, 24,576-token context, MCP tool selection and argument generation for agents. |
 | `deepseek-v4.1-flash-1017` | Responses | Pinned 1017 snapshot of `deepseek-v4.1-flash`, 1,048,576-token context, chat. |
 | `mimo-v2.6-flash` | Responses | 309B, 1,048,576-token context, everyday chat and Q&A, long-document analysis, agentic tool use + fast high-volume inference. |
-| `unlimited-ocr` | Responses | 3B, document parsing and OCR — PDFs, scanned documents, and images returned as clean Markdown. |
+| `inkling-2-mini` | Responses | MoE (3.4B active of 26.4B), 1,048,576-token context, agentic tool use, long-document analysis + image understanding. |
 | `ternary-bonsai-2-27b` | Responses | 27B, 262,144-token context, long-document reasoning, vision and document understanding + agentic tool use. |
 | `gemma-4-31b-it` | Responses | 31B dense, 262,144-token context, multimodal chat over text and images + long-document and video understanding. |
 | `gemma-4-26b-a4b-it` | Responses | 25.2B MoE, 262,144-token context, instruction-tuned chat. |
@@ -423,7 +429,140 @@ zerogpu classify_domain nytimes.com
 
 ---
 
-### 4.9 `responses`
+### 4.9 `summarize_20b`
+
+Summarize text with `gpt-oss-20b`, a 21B (3.6B active) mixture-of-experts model with a 131,072-token context. Alias: `summarize-20b`.
+
+**Synopsis**
+```
+zerogpu summarize_20b [text] [--max-tokens <n>]
+```
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `text` (positional) | string | optional | The text to summarize. Read from stdin when omitted. |
+| `--max-tokens <n>` | integer | optional | Upper bound on the summary length, sent as `max_tokens`. |
+
+**Example**
+```bash
+cat article.txt | zerogpu summarize_20b --max-tokens 300
+```
+
+Posts to `/v1/chat/completions` with a fixed system message that asks for the summary alone — no preamble, headings, or follow-up questions — and the passage as the user message.
+
+**Outcomes** — same as the common table.
+
+---
+
+### 4.10 `decide_d1`
+
+Ask `d1.2` up to 16 named questions about one piece of content, on `POST /v1/systemone` — the only endpoint `d1.2` serves; a Chat Completions call to it fails. Alias: `decide-d1`.
+
+**Synopsis**
+```
+zerogpu decide_d1 [state] -q <questions-json> [--json-state]
+```
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `state` (positional) | string | optional | The content every question refers to. Read from stdin when omitted. |
+| `-q`, `--questions <json>` | JSON object | yes | 1–16 named questions, each with up to 32 criteria (see below). |
+| `--json-state` | boolean | optional | Parse `state` as JSON and send it as an object or array. |
+
+Question types:
+
+- `noul` — `{ "type": "noul", "instructions"?, "criteria"?: { "true"?, "false"? } }`. The answer's `noul` is the probability of yes.
+- `choice` — `{ "type": "choice", "instructions"?, "criteria": { "<option>": "<description>" | null } }`. The answer carries `choice`, `confidence`, and `probabilities`.
+- `score` — `{ "type": "score", "instructions"?, "criteria": ["<level 0>", "<level 1>", ...] }`. The answer carries the probability-weighted `score`, `confidence`, `legend`, and `probabilities`.
+
+**Example**
+```bash
+zerogpu decide_d1 "Can I get a refund for order 1234?" \
+  -q '{"route":{"type":"choice","criteria":{"billing":null,"shipping":null}}}'
+```
+
+**Expected output** — the response's `answers` object, pretty-printed:
+```json
+{
+  "route": { "type": "choice", "choice": "billing", "confidence": 0.93, "probabilities": { "billing": 0.93, "shipping": 0.07 } }
+}
+```
+
+Billed on input tokens only (`output_tokens` is always 0). The usage is recorded for `cost_savings` like any other command.
+
+**Outcomes** — same as the common table. A malformed request returns `422` with `{ "detail": [{ "loc", "msg", "type" }] }`, printed with the status. More than 16 questions or invalid `--questions` JSON exits `1` before any request is sent.
+
+---
+
+### 4.11 `parse_document`
+
+Parse a document with `unlimited-ocr` and print it as Markdown — tables as HTML, formulas as LaTeX. Alias: `parse-document`.
+
+**Synopsis**
+```
+zerogpu parse_document <file>
+```
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `file` (positional) | path or URL | yes | A local file (sent inline as base64, up to 24 MB) or an `https://` URL. PDF, PNG, JPEG, WebP, GIF, TIFF, or BMP; up to 100 pages. |
+
+**Example**
+```bash
+zerogpu parse_document invoice.pdf > invoice.md
+```
+
+The document is sent as a `file` content part on `/v1/chat/completions`:
+```jsonc
+{ "model": "unlimited-ocr", "messages": [{ "role": "user", "content": [
+  { "type": "file", "file": { "filename": "invoice.pdf", "file_data": "<base64 or https URL>" } }
+] }] }
+```
+
+A non-streamed request can take about 90 seconds, so this command alone waits up to 100 seconds. Billing is $0.001 per page read, from `usage.pages_processed`; the page count and cost are printed to stderr. The per-token rates are 0, so no per-token savings are recorded.
+
+**Outcomes** — same as the common table, plus exit `1` for a plain `http://` URL, an unreadable path, or a local file over 24 MB. Unreadable documents return `400` (`pdf_password_protected`, `unsupported_file_type`, …) and oversized ones `413`.
+
+---
+
+### 4.12 `synthesize_speech_chatterbox`
+
+Speak text with `chatterbox` (0.5B) on `POST /v1/audio/speech` — the only endpoint it serves — and write the audio to a file. Alias: `synthesize-speech-chatterbox`.
+
+**Synopsis**
+```
+zerogpu synthesize_speech_chatterbox [text] [-o <file>] [-f <format>] [--voice-sample <file>]
+```
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `text` (positional) | string | optional | Up to 2,000 characters, English. Inline tags such as `[dramatic]` steer delivery. Read from stdin when omitted. |
+| `-o`, `--output <file>` | path | optional | Where to write the audio. Default `speech.mp3`. |
+| `-f`, `--format <format>` | string | optional | `mp3` (default), `wav`, `opus`, `aac`, `flac`, or `pcm` (raw 16-bit mono, 24 kHz). |
+| `--voice-sample <file>` | path | optional | A 6–30 s clip (up to 10 MB; mp3, m4a, wav, flac, ogg, webm, mp4) to clone zero-shot. Switches the request to `multipart/form-data`. |
+
+**Example**
+```bash
+zerogpu synthesize_speech_chatterbox "[happy] Hello from the edge." -o hello.mp3
+```
+
+**Expected output** — `Wrote hello.mp3 (2 s of audio).`, with the duration taken from the `x-audio-duration-seconds` header.
+
+Billed per second of generated audio, rounded up per request; no per-token savings are recorded.
+
+**Outcomes** — same as the common table, plus exit `1` for input over 2,000 characters, an unknown format, or an unreadable voice sample.
+
+---
+
+### 4.13 `responses`
 
 Call the Responses API with any model. The model id is sent exactly as given — the CLI does not check it against a list, so the API decides whether it exists.
 
@@ -477,7 +616,7 @@ Email [PERSON] at [EMAIL] about invoice 12345.
 
 ---
 
-### 4.10 `chat_completions`
+### 4.14 `chat_completions`
 
 Call the Chat Completions API with any model. Alias: `chat-completions`.
 
@@ -520,11 +659,11 @@ zerogpu chat_completions "The application is built with Python 3.11 and uses Pos
 }
 ```
 
-**Outcomes** — as for [`responses`](#49-responses), except a response with no message content exits `1` with `Response did not contain any message content.` + raw JSON dump.
+**Outcomes** — as for [`responses`](#413-responses), except a response with no message content exits `1` with `Response did not contain any message content.` + raw JSON dump.
 
 ---
 
-### 4.11 `moderations`
+### 4.15 `moderations`
 
 Call the Moderations API with any model and print the response.
 
@@ -548,11 +687,11 @@ zerogpu moderations "Screen this comment before we publish it." -m zlm-v1-modera
 
 **Expected output** — the moderations response as JSON: `results[].flagged`, `results[].categories`, and `results[].category_scores`.
 
-**Outcomes** — as for [`responses`](#49-responses); there is no content to extract, so a successful response is always printed.
+**Outcomes** — as for [`responses`](#413-responses); there is no content to extract, so a successful response is always printed.
 
 ---
 
-### 4.12 `embeddings`
+### 4.16 `embeddings`
 
 Call the Embeddings API with any model and print the response.
 
@@ -576,13 +715,13 @@ zerogpu embeddings "ZeroGPU runs small models at the edge." -m all-minilm-l6-v2
 
 **Expected output** — the embeddings response as JSON: `data[].embedding` holds the vector and `usage` the input tokens.
 
-**Outcomes** — as for [`moderations`](#411-moderations).
+**Outcomes** — as for [`moderations`](#415-moderations).
 
 ---
 
 ## 5. Network & API Contract
 
-The endpoint commands (4.9–4.12) POST to the endpoint they are named for — `/v1/responses`, `/v1/chat/completions`, `/v1/moderations`, `/v1/embeddings` — with the headers below. The rest of this section describes the task commands.
+The endpoint commands (4.13–4.16) POST to the endpoint they are named for — `/v1/responses`, `/v1/chat/completions`, `/v1/moderations`, `/v1/embeddings` — with the headers below. The rest of this section describes the task commands.
 
 All inference commands POST to:
 
@@ -592,7 +731,7 @@ Content-Type: application/json
 x-api-key:    <ZEROGPU_API_KEY>
 ```
 
-The exceptions are `summarize` and `chat --model qwen3-30b-a3b-fp8`, whose models the ZeroGPU platform serves only through the OpenAI-compatible Chat Completions endpoint:
+The exceptions are `decide_d1`, which posts to `/v1/systemone` (§4.10); `synthesize_speech_chatterbox`, which posts to `/v1/audio/speech` (§4.12); and `summarize`, `summarize_20b`, `parse_document`, and `chat --model qwen3-30b-a3b-fp8`, whose models the ZeroGPU platform serves through the OpenAI-compatible Chat Completions endpoint:
 
 ```
 POST https://api.zerogpu.ai/v1/chat/completions
