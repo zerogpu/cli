@@ -36,6 +36,7 @@ const CHAT_MODELS: Record<string, "responses" | "chat-completions"> = {
   "ternary-bonsai-2-27b": "responses",
   "gemma-4-31b-it": "responses",
   "gemma-4-26b-a4b-it": "responses",
+  "deepseek-v4.1-flash-1214": "responses",
   "qwen3-30b-a3b-fp8": "chat-completions",
 };
 
