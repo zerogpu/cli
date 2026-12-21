@@ -30,6 +30,7 @@ export const ZGPU_PRICING: Record<string, { in: number; out: number }> = {
   "glm-5.3-flash": { in: 0.1, out: 0.3 },
   "deepseek-v4.1-flash": { in: 0.1, out: 0.5 },
   "deepseek-v4.1-flash-1017": { in: 0.1, out: 0.5 },
+  "deepseek-v4.1-flash-1214": { in: 0.1, out: 0.5 },
   "mimo-v2.6-flash": { in: 0.1, out: 0.28 },
   "inkling-2-mini": { in: 0.05, out: 0.25 },
   "ternary-bonsai-2-27b": { in: 0.1, out: 0.6 },

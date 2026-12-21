@@ -169,6 +169,7 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | `ternary-bonsai-2-27b` | 27B, 262K context, long-document reasoning, vision and document understanding + agentic tool use. |
 | `gemma-4-31b-it` | 31B dense, 262K context, multimodal chat over text and images + long-document and video understanding. |
 | `gemma-4-26b-a4b-it` | 25.2B MoE, 262K context, instruction-tuned chat. |
+| `deepseek-v4.1-flash-1214` | Pinned 1214 snapshot of `deepseek-v4.1-flash`, 1M context, chat. |
 | `qwen3-30b-a3b-fp8` | 30B MoE, 100+ languages, reasoning + function calling. |
 
 `qwen3-30b-a3b-fp8` is served by the Chat Completions API rather than the Responses API; the CLI routes it automatically.
