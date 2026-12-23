@@ -4,7 +4,7 @@
 
 `zerogpu-cli` is the official command-line interface for [ZeroGPU](https://zerogpu.ai), a distributed / edge inference platform for small language models (SLMs) and nano language models. The CLI is a thin, OpenAI-compatible client around the ZeroGPU **Responses API** (`https://api.zerogpu.ai/v1/responses`) — and, for models served only there, the **Chat Completions API** (`https://api.zerogpu.ai/v1/chat/completions`) — that lets you call a curated set of edge-optimized models directly from your terminal for common NLP workloads:
 
-- Reasoning and tool-use chat (`gpt-oss-120b`, `llama-guard-4-12b`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-4.1-mini`, `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`, `qwen3.6-35b-a3b`, `zlm-v1-tool-decisions`, `deepseek-v4.1-flash-1017`, `mimo-v2.6-flash`, `inkling-2-mini`, `ternary-bonsai-2-27b`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`, `deepseek-v4.1-flash-1214`, `qwen3-30b-a3b-fp8`)
+- Reasoning and tool-use chat (`gpt-oss-120b`, `llama-guard-4-12b`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `gpt-4.1-mini`, `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.4-nano`, `qwen3.6-35b-a3b`, `zlm-v1-tool-decisions`, `deepseek-v4.1-flash-1017`, `mimo-v2.6-flash`, `inkling-2-mini`, `ternary-bonsai-2-27b`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`, `deepseek-v4.1-flash-1214`, `qwen3-30b-a3b-fp8`, `ergo-1.0`)
 - IAB content/audience classification (`zlm-v1-iab-classify-edge`, `zlm-v2-iab-classify-edge-enriched`)
 - Domain-level IAB classification (`zlm-v1-iab-domain-classifier`)
 - Yes/no, choice, and score decisions on System One (`d1.2`)
@@ -224,8 +224,9 @@ zerogpu chat <text> [-i <instructions>] [-m <model>] [-r]
 | `gemma-4-26b-a4b-it` | Responses | 25.2B MoE, 262,144-token context, instruction-tuned chat. |
 | `deepseek-v4.1-flash-1214` | Responses | Pinned 1214 snapshot of `deepseek-v4.1-flash`, 1,048,576-token context, chat. |
 | `qwen3-30b-a3b-fp8` | Chat Completions | 30B MoE, 100+ languages, reasoning + function calling. |
+| `ergo-1.0` | Chat Completions | 1.1T MoE (55B active), 1,048,576-token context, agentic and software work. |
 
-`qwen3-30b-a3b-fp8` has no Responses endpoint, so the CLI posts it to `/v1/chat/completions` instead, mapping `--instructions` to a `system` message and normalizing `prompt_tokens` / `completion_tokens` back to Responses token names for savings tracking. This routing is transparent — the command and its output are identical either way.
+`qwen3-30b-a3b-fp8` and `ergo-1.0` have no Responses endpoint, so the CLI posts them to `/v1/chat/completions` instead, mapping `--instructions` to a `system` message and normalizing `prompt_tokens` / `completion_tokens` back to Responses token names for savings tracking. This routing is transparent — the command and its output are identical either way.
 
 **Example**
 ```bash
@@ -732,7 +733,7 @@ Content-Type: application/json
 x-api-key:    <ZEROGPU_API_KEY>
 ```
 
-The exceptions are `decide_d1`, which posts to `/v1/systemone` (§4.10); `synthesize_speech_chatterbox`, which posts to `/v1/audio/speech` (§4.12); and `summarize`, `summarize_20b`, `parse_document`, and `chat --model qwen3-30b-a3b-fp8`, whose models the ZeroGPU platform serves through the OpenAI-compatible Chat Completions endpoint:
+The exceptions are `decide_d1`, which posts to `/v1/systemone` (§4.10); `synthesize_speech_chatterbox`, which posts to `/v1/audio/speech` (§4.12); and `summarize`, `summarize_20b`, `parse_document`, `chat --model qwen3-30b-a3b-fp8`, and `chat --model ergo-1.0`, whose models the ZeroGPU platform serves through the OpenAI-compatible Chat Completions endpoint:
 
 ```
 POST https://api.zerogpu.ai/v1/chat/completions

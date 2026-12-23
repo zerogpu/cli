@@ -79,9 +79,9 @@ describe("computeCallSavings", () => {
   });
 
   it("falls back to a default ZeroGPU rate for an unknown model", () => {
-    const known = computeCallSavings(740, 280, "claude-opus-4-8", "gpt-4.1-mini").savingsUsd;
+    const known = computeCallSavings(740, 280, "claude-opus-4-8", "ergo-1.0").savingsUsd;
     const unknown = computeCallSavings(740, 280, "claude-opus-4-8", "some-new-zgpu-model").savingsUsd;
-    // fallback equals the priciest published rate, gpt-4.1-mini's {0.40, 1.60}
+    // fallback equals the priciest published rate, ergo-1.0's {1.00, 3.00}
     expect(unknown).toBeCloseTo(known, 10);
   });
 
@@ -121,6 +121,7 @@ describe("ZGPU_PRICING tracks the published model catalog", () => {
     "deepseek-v4.1-flash": { in: 0.1, out: 0.5 },
     "deepseek-v4.1-flash-1017": { in: 0.1, out: 0.5 },
     "deepseek-v4.1-flash-1214": { in: 0.1, out: 0.5 },
+    "ergo-1.0": { in: 1, out: 3 },
     "mimo-v2.6-flash": { in: 0.1, out: 0.28 },
     "inkling-2-mini": { in: 0.05, out: 0.25 },
     "ternary-bonsai-2-27b": { in: 0.1, out: 0.6 },

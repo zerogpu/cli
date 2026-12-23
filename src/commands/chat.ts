@@ -17,7 +17,7 @@ import { recordAndMaybeNotify } from "../lib/savings.js";
 const DEFAULT_MODEL = "deepseek-v4.1-flash";
 
 // Text-generation models `--model` accepts, and the API each one speaks.
-// qwen3-30b-a3b-fp8 is Chat Completions only — it has no Responses endpoint.
+// qwen3-30b-a3b-fp8 and ergo-1.0 are Chat Completions only — they have no Responses endpoint.
 // Source: https://docs.zerogpu.ai/docs/text-generation
 const CHAT_MODELS: Record<string, "responses" | "chat-completions"> = {
   "gpt-oss-120b": "responses",
@@ -38,6 +38,7 @@ const CHAT_MODELS: Record<string, "responses" | "chat-completions"> = {
   "gemma-4-26b-a4b-it": "responses",
   "deepseek-v4.1-flash-1214": "responses",
   "qwen3-30b-a3b-fp8": "chat-completions",
+  "ergo-1.0": "chat-completions",
 };
 
 // Model ids are case-sensitive to the API but not to the person typing them.
