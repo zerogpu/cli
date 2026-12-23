@@ -31,6 +31,7 @@ export const ZGPU_PRICING: Record<string, { in: number; out: number }> = {
   "deepseek-v4.1-flash": { in: 0.1, out: 0.5 },
   "deepseek-v4.1-flash-1017": { in: 0.1, out: 0.5 },
   "deepseek-v4.1-flash-1214": { in: 0.1, out: 0.5 },
+  "ergo-1.0": { in: 1, out: 3 },
   "mimo-v2.6-flash": { in: 0.1, out: 0.28 },
   "inkling-2-mini": { in: 0.05, out: 0.25 },
   "ternary-bonsai-2-27b": { in: 0.1, out: 0.6 },
@@ -70,8 +71,8 @@ export const ZGPU_PAGE_PRICING: Record<string, number> = {
 
 // Conservative fallback for any model id not in the table above: the priciest
 // published rate, so an unlisted model never overstates savings. Currently
-// gpt-4.1-mini, which holds both the highest input and the highest output rate.
-const ZGPU_FALLBACK = { in: 0.4, out: 1.6 };
+// ergo-1.0, which holds both the highest input and the highest output rate.
+const ZGPU_FALLBACK = { in: 1, out: 3 };
 
 // Cadence: aim to show the savings note roughly once every 2–3 routed calls,
 // never twice in a row, and guaranteed within a bounded window.

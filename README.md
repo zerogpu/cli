@@ -171,8 +171,9 @@ zerogpu chat "Explique la mise en cache en une phrase." -m qwen3-30b-a3b-fp8
 | `gemma-4-26b-a4b-it` | 25.2B MoE, 262K context, instruction-tuned chat. |
 | `deepseek-v4.1-flash-1214` | Pinned 1214 snapshot of `deepseek-v4.1-flash`, 1M context, chat. |
 | `qwen3-30b-a3b-fp8` | 30B MoE, 100+ languages, reasoning + function calling. |
+| `ergo-1.0` | 1.1T MoE (55B active), 1M context, agentic and software work. |
 
-`qwen3-30b-a3b-fp8` is served by the Chat Completions API rather than the Responses API; the CLI routes it automatically.
+`qwen3-30b-a3b-fp8` and `ergo-1.0` are served by the Chat Completions API rather than the Responses API; the CLI routes them automatically.
 
 #### `summarize`
 
